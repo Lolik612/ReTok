@@ -1,0 +1,7 @@
+*.apk
+*.apks
+*.xapk
+*.apkm
+*.jks
+*.keystore
+out/
