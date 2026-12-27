@@ -1,0 +1,36 @@
+name: patches
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [overlay/**, .github/workflows/patches.yml]
+permissions:
+  contents: write
+  packages: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: kroune/revanced-tiktok-patches
+          ref: v6.1.13
+          path: upstream
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: python3 overlay/apply.py upstream
+      - run: ./gradlew :patches:buildAndroid --no-daemon
+        working-directory: upstream
+        env:
+          ORG_GRADLE_PROJECT_githubPackagesUsername: ${{ github.actor }}
+          ORG_GRADLE_PROJECT_githubPackagesPassword: ${{ secrets.GITHUB_TOKEN }}
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "$(ls upstream/patches/build/libs/*.rvp | head -n 1)" retok.rvp
+          gh release view patches >/dev/null 2>&1 || gh release create patches --title "Патчи ReTok" --notes "Исходники: этот репозиторий (overlay/) и kroune/revanced-tiktok-patches v6.1.13. GPL-3.0."
+          gh release upload patches retok.rvp --clobber
