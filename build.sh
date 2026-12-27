@@ -17,6 +17,6 @@ CLI_URL=$(curl -fsSL https://api.github.com/repos/ReVanced/revanced-cli/releases
 curl -fL -o cli.jar "$CLI_URL"
 curl -fL -o patches.rvp https://github.com/kroune/revanced-tiktok-patches/releases/download/v6.1.13/patches-6.1.13.rvp
 
-java -Xmx3g -jar cli.jar patch -bp patches.rvp -o retok.apk "$APK"
+java -Xmx3g -jar cli.jar patch -bp patches.rvp -e "SIM spoof (48.1.3)" -o retok.apk "$APK"
 cp retok.apk "$HOME/storage/downloads/retok.apk"
 echo "ГОТОВО: retok.apk лежит в Загрузках"
